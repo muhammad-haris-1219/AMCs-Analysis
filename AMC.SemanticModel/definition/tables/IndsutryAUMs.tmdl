@@ -1,0 +1,160 @@
+table IndsutryAUMs
+	lineageTag: 9310d717-6ef2-49da-9bd1-c2319643df7f
+
+	measure 'AUMs (Bn)' = DIVIDE(SUM(IndsutryAUMs[AUMs]),1000,0)
+		formatString: #,0.0
+		lineageTag: 8dbce1b2-5166-4419-b954-1ff308f8a400
+
+		changedProperty = IsHidden
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 17e8da1d-45ae-4e55-9ef5-60b83cdd2efa
+		summarizeBy: sum
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: ee035bbb-7406-4d3e-ac41-d21efc9d8838
+		summarizeBy: none
+		sourceColumn: Month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sector
+		dataType: string
+		lineageTag: 5ca14eee-dda1-4be6-8609-97423541536f
+		summarizeBy: none
+		sourceColumn: sector
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column AMC
+		dataType: string
+		lineageTag: ec556db2-e05e-4eac-814a-b996e63c7a34
+		summarizeBy: none
+		sourceColumn: AMC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fund Name'
+		dataType: string
+		lineageTag: 1d3203b5-6b94-4310-99a1-39609376e3d8
+		summarizeBy: none
+		sourceColumn: Fund Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 1ffb6879-1d6e-4832-89c4-92e459c56b0e
+		summarizeBy: none
+		sourceColumn: Category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inception Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3c036449-a6ee-47a4-b632-237feaa4692f
+		summarizeBy: none
+		sourceColumn: Inception Date
+
+		variation Variation
+			isDefault
+			relationship: ba770c72-1a40-449d-8db5-07bea4f5e426
+			defaultHierarchy: LocalDateTable_b509dca9-251a-4ec8-921b-1b4b8e81d956.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AUMs
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 8d37848b-04b9-44af-a74b-61f854ab18ee
+		summarizeBy: sum
+		sourceColumn: AUMs
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dates
+		dataType: dateTime
+		formatString: mmmm yyyy
+		lineageTag: 31ccffcf-6264-4831-a2b6-7782a38758ce
+		summarizeBy: none
+		sourceColumn: Dates
+
+		changedProperty = IsHidden
+
+		changedProperty = DataType
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Islamic/Conventional = if( or(CONTAINSSTRING(IndsutryAUMs[Fund Name],"islamic"),CONTAINSSTRING(IndsutryAUMs[Category],"shariah")),"Shariah Compliant","Non Shariah Compliant")
+		lineageTag: cf18f3b7-751b-40f8-8670-92e22a7fd2a7
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Major Category' = ```
+			
+			SWITCH(TRUE(),
+			    CONTAINSSTRING(IndsutryAUMs[Category], "Asset Allocation"), "Asset Allocation",
+			    SUMX({"equity","index","exchange"}, IF(CONTAINSSTRING(IndsutryAUMs[Category], [Value]), 1, 0)) > 0, "Equity",
+			    SUMX({"income","debt","money","rate"}, IF(CONTAINSSTRING(IndsutryAUMs[Category], [Value]), 1, 0)) > 0, "Fixed Income",
+			        "Other"
+			)
+			
+			```
+		lineageTag: ebca21d8-b962-41aa-b780-9f9a6c4a233b
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition IndsutryAUMs = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("HO-IT-572\MSSQLSERVER1"),
+				    AMCs = Source{[Name="AMCs"]}[Data],
+				    dbo_IndsutryAUMs = AMCs{[Schema="dbo",Item="IndsutryAUMs"]}[Data],
+				    #"Added Custom" = Table.AddColumn(dbo_IndsutryAUMs, "Period", each Date.FromText([Month] & " 1, " & Text.From([Year]))),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Period", "Year", "Month", "sector", "AMC", "Fund Name", "Category", "Inception Date", "AUMs"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Reordered Columns", each ([Period] <> null)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Period", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Period", "Dates"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

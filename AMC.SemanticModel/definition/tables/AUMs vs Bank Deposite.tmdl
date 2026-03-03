@@ -1,0 +1,73 @@
+table 'AUMs vs Bank Deposite'
+	lineageTag: 563b691d-2ea9-452b-a429-64baf1c92464
+
+	column Dates
+		dataType: dateTime
+		formatString: mmmm yyyy
+		lineageTag: 99a4aca0-e0d3-4808-a6c5-597d0e9417d8
+		summarizeBy: none
+		sourceColumn: Dates
+
+		variation Variation
+			isDefault
+			relationship: a2ee6382-2f28-405e-adc7-9ad08a687d3b
+			defaultHierarchy: LocalDateTable_98ff30bb-a770-4774-830b-8fad32829d89.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'AUM PKR billion'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 35426c0b-114f-445f-87e2-004bbd83db0f
+		summarizeBy: sum
+		sourceColumn: AUM PKR billion
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Deposits
+		dataType: double
+		lineageTag: ba44204f-d2aa-4bda-804c-fac81c7d7172
+		summarizeBy: sum
+		sourceColumn: Deposits
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'As % of Deposits'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 30657db5-16d8-40a0-82e7-95ba11ab7615
+		summarizeBy: sum
+		sourceColumn: As % of Deposits
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'AUMs vs Bank Deposite' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\Me\Work\Compilation 2025\AUMs Files\Industry vs Bank Deposite.xlsx"), null, true),
+				    #"AUMs vs Bank Deposite_Sheet" = Source{[Item="AUMs vs Bank Deposite",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"AUMs vs Bank Deposite_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Months", type date}, {"AUM PKR billion", type number}, {"Deposits", type number}, {"As % of Deposits", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Months", "Dates"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

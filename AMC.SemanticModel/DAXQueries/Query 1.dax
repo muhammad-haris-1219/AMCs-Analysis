@@ -1,0 +1,20 @@
+Forcaste = 
+// Use MINX and MAXX to turn the table result into a single number
+var Initial_Year = MINX(FIRSTNONBLANK(ALL(IndsutryAUMs[Period]), IndsutryAUMs[AUMs (Bn)]), [Period])
+var Last_Year = MAXX(LASTNONBLANK(ALL(IndsutryAUMs[Period]),  IndsutryAUMs[AUMs (Bn)]), [Period])
+
+var Delta = Last_Year - Initial_Year
+
+var Initial_Value = CALCULATE(SUM(IndsutryAUMs[AUMs]), ALL(IndsutryAUMs), IndsutryAUMs[Period] = Initial_Year)
+var Last_Value = CALCULATE(SUM(IndsutryAUMs[AUMs]), ALL(IndsutryAUMs), IndsutryAUMs[Period] = Last_Year)
+
+var CAGR = POWER(DIVIDE(Last_Value, Initial_Value), 1 / Delta) - 1
+
+var Current_Year = SELECTEDVALUE(IndsutryAUMs[Period])
+var No_of_years = Current_Year - Last_Year
+
+RETURN
+IF(Current_Year > Last_Year,
+    Last_Value * POWER((1 + CAGR), No_of_years),
+    BLANK()
+)

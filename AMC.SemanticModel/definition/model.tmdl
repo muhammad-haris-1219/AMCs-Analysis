@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["IndsutryAUMs","IslamicReport","ConventionalReport","AUMs vs Bank Deposite","CategoryReport"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Calculations
+ref table IndsutryAUMs
+ref table DateTableTemplate_3ffc12bf-0c52-49e1-a0d5-2ac2b44e3078
+ref table LocalDateTable_b509dca9-251a-4ec8-921b-1b4b8e81d956
+ref table IslamicReport
+ref table ConventionalReport
+ref table DateTable
+ref table LocalDateTable_f5d9b9e8-57a0-4dd7-92a3-7d3c1de35466
+ref table 'AUMs vs Bank Deposite'
+ref table LocalDateTable_98ff30bb-a770-4774-830b-8fad32829d89
+ref table CategoryReport
+ref table 'Major Category Summary'
+ref table 'Top N'
+
+ref cultureInfo en-US
+

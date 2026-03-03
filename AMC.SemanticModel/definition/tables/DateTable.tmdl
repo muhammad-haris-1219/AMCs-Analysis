@@ -1,0 +1,33 @@
+table DateTable
+	lineageTag: 4217a87e-8a9f-475b-b16d-c05327afc38f
+
+	column Date
+		formatString: General Date
+		lineageTag: bf5f227b-3776-4b5e-ad2a-a5c1088a7619
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 02b504d7-1573-4f50-bb14-3e65b987c8ec
+			defaultHierarchy: LocalDateTable_f5d9b9e8-57a0-4dd7-92a3-7d3c1de35466.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DateTable = calculated
+		mode: import
+		source = ```
+				
+				SELECTCOLUMNS(
+				    FILTER(
+				        CALENDAR( DATE(2024,12,1), DATE(2026,12,1) ),
+				        DAY([Date]) = 1
+				    ),
+				    "Date", [Date]
+				)
+				
+				```
+
+	annotation PBI_Id = a582366889044609b981952804ed1e08
+

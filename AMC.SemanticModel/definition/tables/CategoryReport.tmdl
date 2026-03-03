@@ -1,0 +1,78 @@
+table CategoryReport
+	lineageTag: d8ab53cb-f6c2-484a-a8a2-cfdea47ac8ea
+
+	column Category
+		dataType: string
+		lineageTag: 8548fa8b-de5c-4f24-aa01-e938540d7f75
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jan-25
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 7a0fb514-35a8-4171-ba89-0c4e16c0105a
+		summarizeBy: none
+		sourceColumn: Jan-25
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dec-25
+		dataType: double
+		formatString: #,0.0
+		lineageTag: c71081d5-aa01-4831-b715-0c7c3f254873
+		summarizeBy: none
+		sourceColumn: Dec-25
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jan-26
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 2a7815c9-d208-482a-b1ec-b48d94ab26ac
+		summarizeBy: none
+		sourceColumn: Jan-26
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Market Share'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 78659af4-88ff-41a6-8b3d-e3a646e9229a
+		summarizeBy: none
+		sourceColumn: Market Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MoM Growth'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1231a6c1-4910-4bcf-b38c-e30e7198d4a0
+		summarizeBy: none
+		sourceColumn: MoM Growth
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CY Growth'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 81c83fb8-3540-425e-9531-3cf4a78a2765
+		summarizeBy: none
+		sourceColumn: CY Growth
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CategoryReport = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("HO-IT-572\MSSQLSERVER1", "AMCs", [Query="SELECT * FROM   dbo.CategoryReport ('Jan-25','dec-25', 'Jan-26') ;"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Market Share", Percentage.Type}, {"MoM Growth", Percentage.Type}, {"CY Growth", Percentage.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

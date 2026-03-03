@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "305750f9607c7aa49787",
+  "displayName": "Dashboard",
+  "displayOption": "FitToPage",
+  "height": 1280,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#FFFFFF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "b5fecff62a297d8621ba",
+      "target": "1e5cf583e708382b9c90",
+      "type": "DataFilter"
+    },
+    {
+      "source": "18f661eab10995d00527",
+      "target": "54dcd83980a078ce1512",
+      "type": "NoFilter"
+    },
+    {
+      "source": "18f661eab10995d00527",
+      "target": "d670f161c6903b3e10c0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "18f661eab10995d00527",
+      "target": "1e5cf583e708382b9c90",
+      "type": "NoFilter"
+    },
+    {
+      "source": "18f661eab10995d00527",
+      "target": "7518274912c0c30ed083",
+      "type": "NoFilter"
+    },
+    {
+      "source": "18f661eab10995d00527",
+      "target": "441c6eee8a64d7720999",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+table 'Top N'
+	lineageTag: 0bbbbffe-58fa-41c4-8975-d8419a814442
+
+	measure 'Top N Value' = SELECTEDVALUE('Top N'[Top N], 1)
+		formatString: 0
+		lineageTag: c6ad8936-bdab-4f9d-9f10-00197c52bca4
+
+	column 'Top N'
+		formatString: 0
+		lineageTag: 22a9e757-1074-488e-ab4d-161fd5b1fbc5
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Top N' = calculated
+		mode: import
+		source = GENERATESERIES(1, 35, 1)
+
+	annotation PBI_Id = 08358d80aefd46488c8f2f2aebd7bffa
+

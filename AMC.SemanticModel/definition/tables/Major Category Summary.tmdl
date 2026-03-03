@@ -1,0 +1,97 @@
+table 'Major Category Summary'
+	lineageTag: ea16e164-04b1-438d-aeb8-3bf529d87cfc
+
+	column 'Major Category'
+		lineageTag: 59bcc2b5-bce8-41d2-979d-29c904e7d23b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: IndsutryAUMs[Major Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jan-25
+		lineageTag: e1f0d958-2b77-40cc-bfa0-68c52d2e67e7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Jan-25]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dec-25
+		lineageTag: 9a170525-2255-41c3-b34d-981f1d74b28f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Dec-25]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Jan-26
+		lineageTag: 6164e733-8789-481e-9d25-2111f8a52053
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Jan-26]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'MoM Growth %'
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f8729f0e-e346-4113-b18f-af219bbda0ec
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MoM Growth %]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Market Share %'
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 829908f9-a3f7-4c5c-af6a-3a3d32aa9241
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Market Share %]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CY Growth'
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b2c72075-bb52-4c3b-994f-03c18eb877c5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [CY Growth]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Major Category Summary' = calculated
+		mode: import
+		source = ```
+				ADDCOLUMNS(
+				    VALUES(IndsutryAUMs[Major Category]),
+				    "Jan-25",CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 25")/1000,  "Dec-25",CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Dec 25")/1000,
+				    "Jan-26",CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 26")/1000,
+				    
+				        "MoM Growth %",
+				    var decVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Dec 25")
+				    var janVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 26")
+				    RETURN if(decVal || janVal, DIVIDE(janVal-decVal,decVal,0),BLANK()),
+				    
+				    "Market Share %",
+				    var janVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 26")
+				    var totalVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 26",ALL(IndsutryAUMs[Major Category]))
+				    RETURN if(ISBLANK(janVal || totalVal),BLANK(),DIVIDE(janVal,totalVal,0)),
+				
+				    "CY Growth",
+				    var preVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 25")
+				    var posVal=CALCULATE(SUM(IndsutryAUMs[AUMs]),FORMAT(IndsutryAUMs[Dates],"mmm yy")="Jan 26")
+				    RETURN if(preVal || posVal, DIVIDE(posVal-preVal,preVal,0),BLANK())
+				
+				    )
+				
+				```
+
+	annotation PBI_Id = a7a8e429bf1942f894aa7c5248e2086e
+

@@ -1,0 +1,136 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 284,
+            "y": 0
+          },
+          "nodeIndex": "IndsutryAUMs",
+          "nodeLineageTag": "9310d717-6ef2-49da-9bd1-c2319643df7f",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 803.43507113426381,
+            "y": 0
+          },
+          "nodeIndex": "IslamicReport",
+          "nodeLineageTag": "d405e301-55af-44d2-837a-98530a19d436",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 36
+          },
+          "nodeIndex": "Calculations",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1087.4350711342638,
+            "y": 12
+          },
+          "nodeIndex": "ConventionalReport",
+          "nodeLineageTag": "14ec0db9-cc31-436c-8dd4-c9ac03416aa6",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 345.11301224518866,
+            "y": 401.00336531553648
+          },
+          "nodeIndex": "DateTable",
+          "nodeLineageTag": "4217a87e-8a9f-475b-b16d-c05327afc38f",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1939.4350711342638,
+            "y": 212.50168265776824
+          },
+          "nodeIndex": "AUMs vs Bank Deposite",
+          "nodeLineageTag": "563b691d-2ea9-452b-a429-64baf1c92464",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 2223.435071134264,
+            "y": 176.50168265776824
+          },
+          "nodeIndex": "CategoryReport",
+          "nodeLineageTag": "d8ab53cb-f6c2-484a-a8a2-cfdea47ac8ea",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 2507.435071134264,
+            "y": 200.50168265776824
+          },
+          "nodeIndex": "Major Category Summary",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 2791.435071134264,
+            "y": 188.50168265776824
+          },
+          "nodeIndex": "Top N",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 6
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 40,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

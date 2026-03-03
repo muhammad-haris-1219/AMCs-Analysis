@@ -1,0 +1,104 @@
+table IslamicReport
+	lineageTag: d405e301-55af-44d2-837a-98530a19d436
+
+	column AMC
+		dataType: string
+		lineageTag: 6eb33739-c12d-40d4-8ce8-bbe87e46fc78
+		summarizeBy: none
+		sourceColumn: AMC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jan-25
+		dataType: double
+		lineageTag: 9da1a43f-e6c2-4342-9cc2-2ecbc92a5c80
+		summarizeBy: none
+		sourceColumn: Jan-25
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Dec-25
+		dataType: double
+		lineageTag: cefd67e9-0275-4ed0-bd9a-a6126b340896
+		summarizeBy: none
+		sourceColumn: Dec-25
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Jan-26
+		dataType: double
+		lineageTag: d4328b61-52e2-42e6-8623-29ea15fcaae0
+		summarizeBy: none
+		sourceColumn: Jan-26
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Market Share'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ee596a75-8db7-438f-ba0a-48b6a2ec8a9e
+		summarizeBy: none
+		sourceColumn: Market Share
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MoM Growth'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2a4b8ea6-bc78-4860-bab8-f071c1a3bd3b
+		summarizeBy: none
+		sourceColumn: MoM Growth
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CY Growth'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 15b980c7-da89-4c02-bc0f-ec5578962661
+		summarizeBy: none
+		sourceColumn: CY Growth
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ranking
+		dataType: int64
+		formatString: 0
+		lineageTag: 641fa55d-1b92-4fae-9146-9725c7b13530
+		summarizeBy: none
+		sourceColumn: Ranking
+
+		annotation SummarizationSetBy = Automatic
+
+	partition IslamicReport = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("HO-IT-572\MSSQLSERVER1", "AMCs", [Query="SELECT * FROM dbo.IslamicIndustryReport('Jan-25','dec-25', 'Jan-26') where AMC <> 'EFU';"]),
+				    #"Changed Type1" = Table.TransformColumnTypes(Source,{{"Market Share", Percentage.Type}, {"MoM Growth", Percentage.Type}, {"CY Growth", Percentage.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,36 @@
+relationship ba770c72-1a40-449d-8db5-07bea4f5e426
+	joinOnDateBehavior: datePartOnly
+	fromColumn: IndsutryAUMs.'Inception Date'
+	toColumn: LocalDateTable_b509dca9-251a-4ec8-921b-1b4b8e81d956.Date
+
+relationship AutoDetected_9db16fb3-6870-44d1-b4e4-256f2eb42d1f
+	fromColumn: IndsutryAUMs.AMC
+	toColumn: IslamicReport.AMC
+
+relationship AutoDetected_06a99c2f-c247-49d8-9953-ffddb292a0e1
+	fromColumn: IndsutryAUMs.AMC
+	toColumn: ConventionalReport.AMC
+
+relationship 02b504d7-1573-4f50-bb14-3e65b987c8ec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DateTable.Date
+	toColumn: LocalDateTable_f5d9b9e8-57a0-4dd7-92a3-7d3c1de35466.Date
+
+relationship 5efcee92-4575-bc1a-7d55-4389286d6d80
+	fromColumn: IndsutryAUMs.Dates
+	toColumn: DateTable.Date
+
+relationship a2ee6382-2f28-405e-adc7-9ad08a687d3b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'AUMs vs Bank Deposite'.Dates
+	toColumn: LocalDateTable_98ff30bb-a770-4774-830b-8fad32829d89.Date
+
+relationship AutoDetected_bfb0d3c5-dcf4-4d1e-a319-5768e8ccd461
+	fromColumn: IndsutryAUMs.Category
+	toColumn: CategoryReport.Category
+
+relationship AutoDetected_79fe5b05-6a3b-4c61-bed0-a4870fcb6660
+	isActive: false
+	fromColumn: CategoryReport.Dec-25
+	toColumn: ConventionalReport.Dec-25
+

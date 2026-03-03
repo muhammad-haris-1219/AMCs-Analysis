@@ -1,0 +1,204 @@
+table Calculations
+	lineageTag: a9d27841-1186-4d33-8c85-b960bcb5fb2f
+
+	measure Islamic_HHI = SUMX(IslamicReport,POWER(IslamicReport[Market Share],2))
+		formatString: 0.00
+		lineageTag: 8e538a09-307d-4df1-8642-78ccf0284699
+
+	measure Conventional_HHI = SUMX(ConventionalReport,POWER(ConventionalReport[Market Share],2))
+		formatString: 0.00
+		lineageTag: 6474110f-a15d-4a05-9a3a-9541ca84f42e
+
+	measure Forcaste = ```
+			
+			 var Initial_Year =FIRSTNONBLANK(ALL(DateTable[Date]), CALCULATE(sum(IndsutryAUMs[AUMs])))
+			 var Last_Year = LASTNONBLANK(ALL(DateTable[Date]), CALCULATE(sum(IndsutryAUMs[AUMs])))
+			var Delta= DATEDIFF(Initial_Year,Last_Year,MONTH)
+			var CAGR= POWER(
+			 DIVIDE( CALCULATE(SUM(IndsutryAUMs[AUMs]),DateTable[Date]=Last_Year),
+			        CALCULATE(SUM(IndsutryAUMs[AUMs]),DateTable[Date]=Initial_Year)),
+			        1/Delta) -1
+			var No_of_years=DATEDIFF(Last_Year,SELECTEDVALUE(DateTable[Date]),MONTH)
+			
+			RETURN
+			if(SELECTEDVALUE(DateTable[Date])>Last_Year,
+			CALCULATE(SUM(IndsutryAUMs[AUMs]),DateTable[Date]=Last_Year)*POWER((1+CAGR),No_of_years)
+			)
+			
+			
+			```
+		lineageTag: b45ae346-9e55-4702-8263-dfe746e160cc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Trend-Adjusted Seasonal Forecast' = ```
+			
+			VAR Monthly_Seasonal_Index = 
+			    VAR OverallAverage = 
+			        AVERAGEX(
+			            ALLSELECTED('DateTable'[Date]), 
+			            CALCULATE(SUM(IndsutryAUMs[AUMs]))
+			        )
+			    VAR SpecificMonthAverage = 
+			        CALCULATE(
+			            AVERAGEX(
+			                VALUES('DateTable'[Date]), 
+			                CALCULATE(SUM(IndsutryAUMs[AUMs]))
+			            ),
+			            ALL('DateTable'),
+			            KEEPFILTERS(MONTH('DateTable'[Date]) = MONTH(SELECTEDVALUE('DateTable'[Date])))
+			        )
+			    RETURN 
+			        DIVIDE(SpecificMonthAverage, OverallAverage)
+			
+			VAR LastActualDate = 
+			    CALCULATE(
+			        MAX(IndsutryAUMs[Dates]), 
+			        ALLSELECTED('IndsutryAUMs')
+			    )
+			
+			VAR CurrentDate = MAX('DateTable'[Date])
+			
+			RETURN
+			    IF (
+			        CurrentDate = LastActualDate,
+			        SUM(IndsutryAUMs[AUMs]),        
+			        IF (
+			            CurrentDate > LastActualDate,
+			            [Forcaste] * Monthly_Seasonal_Index
+			        )
+			    )
+			
+			
+			
+			```
+		formatString: 0.0
+		lineageTag: 9a228a42-2d28-4e28-91c8-adb7a680e379
+
+	measure 'Industry MoM' = ```
+			
+			var currentDate=SELECTEDVALUE(IndsutryAUMs[Dates])
+			var previoustDate=EOMONTH(currentDate,-2)+1
+			
+			VAR CurrentValue =
+			    CALCULATE(
+			        SUM(IndsutryAUMs[AUMs]),
+			        FILTER(
+			            ALL(IndsutryAUMs),
+			            IndsutryAUMs[Dates] >= DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) &&
+			            IndsutryAUMs[Dates] < EOMONTH(CurrentDate, 0) + 1 &&
+			            IndsutryAUMs[AMC] IN VALUES(IndsutryAUMs[AMC])
+			        )
+			    )
+			
+			    VAR previousValue =
+			    CALCULATE(
+			        SUM(IndsutryAUMs[AUMs]),
+			        FILTER(
+			            ALL(IndsutryAUMs),
+			            IndsutryAUMs[Dates] >= DATE(YEAR( previoustDate), MONTH( previoustDate), 1) &&
+			            IndsutryAUMs[Dates] < EOMONTH( previoustDate, 0) + 1 &&
+			            IndsutryAUMs[AMC] IN VALUES(IndsutryAUMs[AMC])
+			        )
+			    )
+			
+			    RETURN
+			IF(
+			    ISBLANK(CurrentValue) || ISBLANK(PreviousValue),
+			    BLANK(),
+			    (CurrentValue - PreviousValue) / 1000
+			)
+			
+			```
+		formatString: #,0.0
+		lineageTag: c69f89bb-3b22-4df7-b70e-b0e42bad3e1d
+
+	measure 'Shariah Industry MoM' = ```
+			
+			var currentDate=SELECTEDVALUE(IndsutryAUMs[Dates])
+			var previoustDate=EOMONTH(currentDate,-2)+1
+			
+			VAR CurrentValue =
+			    CALCULATE(
+			        SUM(IndsutryAUMs[AUMs]),
+			        FILTER(
+			            ALL(IndsutryAUMs),
+			            IndsutryAUMs[Dates] >= DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) &&
+			            IndsutryAUMs[Dates] < EOMONTH(CurrentDate, 0) + 1 &&
+			IndsutryAUMs[AMC] IN VALUES(IndsutryAUMs[AMC]) && 
+			IndsutryAUMs[Islamic/Conventional] IN {"Shariah Compliant"}
+			        )
+			    )
+			
+			    VAR previousValue =
+			    CALCULATE(
+			        SUM(IndsutryAUMs[AUMs]),
+			        FILTER(
+			            ALL(IndsutryAUMs),
+			            IndsutryAUMs[Dates] >= DATE(YEAR( previoustDate), MONTH( previoustDate), 1) &&
+			            IndsutryAUMs[Dates] < EOMONTH( previoustDate, 0) + 1 &&
+			            IndsutryAUMs[AMC] IN VALUES(IndsutryAUMs[AMC]) &&
+			            IndsutryAUMs[Islamic/Conventional] IN {"Shariah Compliant"}
+			        )
+			    )
+			
+			    RETURN
+			IF(
+			    ISBLANK(CurrentValue) || ISBLANK(PreviousValue),
+			    BLANK(),
+			    (CurrentValue - PreviousValue) / 1000
+			)
+			
+			```
+		formatString: #,0.0
+		lineageTag: 3a9b4529-34c7-4643-b283-121046a2b1dc
+
+	measure 'AUM as % of Deposits' = ```
+			DIVIDE(IndsutryAUMs[AUMs (Bn)],  
+			CALCULATE(SUM('AUMs vs Bank Deposite'[Deposits]),DateTable[Date]=MAX('AUMs vs Bank Deposite'[Dates]))
+			,0)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e54a76a6-f0e3-4187-a9ba-373e1a53fdd5
+
+	measure 'Latest Month 26ᵖ Deposits' = ```
+			
+			CALCULATE(SUM('AUMs vs Bank Deposite'[Deposits]),'AUMs vs Bank Deposite'[Dates]=MAX(IndsutryAUMs[Dates])) 
+			```
+		lineageTag: 016c5b21-1401-4d55-b8b6-2996ecaa35b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Latest Month 26 AUMs' = ```
+			
+			CALCULATE(SUM(IndsutryAUMs[AUMs])/1000,IndsutryAUMs[Dates]=MAX(IndsutryAUMs[Dates])) 
+			```
+		formatString: #,0.0
+		lineageTag: 8c5ce6e4-0978-468f-9aa7-3973d5a95508
+
+	measure 'Category Amount' = IF(RANKX(ALL(IndsutryAUMs[Category]), CALCULATE(SUM(IndsutryAUMs[AUMs])))<='Top N'[Top N Value],SUM(IndsutryAUMs[AUMs]))/1000
+		formatString: #,0.0
+		lineageTag: 4213e44b-9817-44ad-9c26-0160e64d0277
+
+	measure 'Category Market Share' =
+			IF(
+			    RANKX(ALL(IndsutryAUMs[Category]),CALCULATE(SUM(IndsutryAUMs[AUMs])))<='Top N'[Top N Value],
+			DIVIDE(SUM(IndsutryAUMs[AUMs]),CALCULATE(SUM(IndsutryAUMs[AUMs]),ALL(IndsutryAUMs[Category])),0))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f4e7745e-1149-419d-b64e-6fc198d69340
+
+	column Value
+		formatString: 0
+		lineageTag: 9b5728d5-a48a-4a02-ad3b-891d93ef877f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calculations = calculated
+		mode: import
+		source = {blank()}
+
+	annotation PBI_Id = aecf66325c1f4022aa9e12a6983af1c5
+
